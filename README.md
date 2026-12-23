@@ -22,6 +22,8 @@ PYTHON
 
 The SDK is published on PyPI as `solomon-slm-1` (`pip install solomon-slm-1`) and imports as `ph_pii_base`.
 
+To run SLM-1 as a container with a small HTTP service, see [docs/DOCKER.md](docs/DOCKER.md).
+
 Use `detect_raw()` for model spans. Use `detect()` to add Philippine rules for IDs, phones and labeled secrets. The SDK merges overlaps. Use `redact_value()` for nested JSON. `analyze_dpa()` flags sensitive contexts for review. It does not block transfers. Keep input, matches and output out of logs.
 
 ## Public benchmark
