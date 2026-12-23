@@ -3,8 +3,7 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-# Distribution name is provisional: confirm availability on PyPI before the first upload.
-name = "slm-1"
+name = "solomon-slm-1"
 version = "1.0.0"
 description = "SLM-1 SDK: local Philippine personal information detection with ONNX Runtime"
 readme = "README.md"
