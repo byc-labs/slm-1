@@ -44,9 +44,6 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - name: Download weights
         id: weights
-        env:
-          # Needed only while the model repository is private. Not available to forks.
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if hf download byc-labs/slm-1 --local-dir models/ph-pii-base-32m; then
             (cd models/ph-pii-base-32m && sha256sum -c SHA256SUMS.txt)
