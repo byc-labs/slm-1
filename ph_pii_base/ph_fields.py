@@ -22,7 +22,8 @@ PH_FIELD_CATEGORIES = {
     "account_number": "ID_NUMBER", "account_no": "ID_NUMBER", "acct_no": "ID_NUMBER",
     # PH Phone / E-Wallets
     "gcash": "PHONE", "gcash_number": "PHONE", "gcash_no": "PHONE",
-    "maya_number": "PHONE", "paymaya_number": "PHONE", "mobile_no": "PHONE", "cel_no": "PHONE",
+    "maya_number": "PHONE", "paymaya_number": "PHONE", "mobile_no": "PHONE", "mobile_number": "PHONE",
+    "cel_no": "PHONE",
     "mobile": "PHONE", "phone": "PHONE", "phone_number": "PHONE", "contact_number": "PHONE",
     # Contact & Birthdate
     "email": "EMAIL", "email_address": "EMAIL",
@@ -52,30 +53,47 @@ NON_PERSON_CONTAINER_KEYS = {
 }
 
 
+# The same table with separators removed, so `mobileNumber`, `MobileNumber` and `mobile-number`
+# all find `mobile_number`. camelCase keys carry no separator to normalize.
+_SQUASHED_FIELD_CATEGORIES = {key.replace("_", ""): category for key, category in PH_FIELD_CATEGORIES.items()}
+
+
 def _norm(field: Optional[str]) -> str:
     if not field:
         return ""
     return re.sub(r"[^a-z0-9]+", "_", str(field).lower()).strip("_")
 
 
+def _singulars(name: str):
+    """`customers` -> `customer`, `branches` -> `branch`, `companies` -> `company`."""
+    yield name
+    if name.endswith("ies"):
+        yield name[:-3] + "y"
+    if name.endswith("es"):
+        yield name[:-2]
+    if name.endswith("s"):
+        yield name[:-1]
+
+
 def ph_field_rule(field: str):
     """Unconditional field-name lookup (backwards-compatible)."""
-    return PH_FIELD_CATEGORIES.get(_norm(field))
+    norm = _norm(field)
+    return PH_FIELD_CATEGORIES.get(norm) or _SQUASHED_FIELD_CATEGORIES.get(norm.replace("_", ""))
 
 
 def ph_contextual_field_rule(field: str, parent_field: Optional[str] = None) -> Optional[str]:
     """Context-aware field lookup: avoids false positives on tools[].name or branch.name."""
-    norm_f = _norm(field)
-    direct = PH_FIELD_CATEGORIES.get(norm_f)
+    direct = ph_field_rule(field)
     if direct:
         return direct
-    norm_p = _norm(parent_field)
+    norm_f = _norm(field)
+    parents = set(_singulars(_norm(parent_field)))
     if norm_f == "name":
-        if norm_p in PERSON_CONTAINER_KEYS:
+        if parents & PERSON_CONTAINER_KEYS:
             return "NAME"
         return None
     if norm_f == "address":
-        if norm_p in NON_PERSON_CONTAINER_KEYS:
+        if parents & NON_PERSON_CONTAINER_KEYS:
             return None
         return "ADDRESS"
     return None
