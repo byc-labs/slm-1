@@ -1,3 +1,5 @@
+![SLM-1: a compact language model that protects personal data. Open source, by BYC Labs. A document with name, birth date, ID number and phone masked, and a health diagnosis flagged as sensitive. 46.8 MB, runs on CPU.](https://raw.githubusercontent.com/byc-labs/slm-1/main/docs/assets/slm-1.jpeg)
+
 # SLM-1 v1.0
 
 SLM-1 detects personal information in Philippine text on a local CPU. The FP32 ONNX file is 122.5 MB. The SLM-1 SDK uses ONNX Runtime, Tokenizers and NumPy. It needs no PyTorch, upstream Python wrapper or model service.
