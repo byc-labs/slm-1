@@ -1,0 +1,22 @@
+# Model weights are distributed on Hugging Face, not in git (files exceed GitHub's 100 MB limit)
+models/**
+!models/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Benchmark output
+oss_2col_eval_results.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.ruff_cache/
+.pytest_cache/

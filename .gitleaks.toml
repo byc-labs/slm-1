@@ -1,0 +1,7 @@
+# Local/CI secret scan config. Run: gitleaks git --config .gitleaks.toml
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials in PII benchmark fixtures (see benchmarks/eval-suites/README.md)"
+paths = ['''^benchmarks/eval-suites/.*\.jsonl$''']

@@ -1,0 +1,35 @@
+name: Missed or wrong detection
+description: The model or rules missed something, or flagged something harmless, in ordinary text.
+labels: [detection]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Use invented data only.** Change every name, number and address before you post.
+        If the miss could be used to slip personal data past the model on purpose, report it privately instead.
+  - type: textarea
+    id: text
+    attributes:
+      label: Invented example text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have been detected or left alone?
+    validations:
+      required: true
+  - type: dropdown
+    id: column
+    attributes:
+      label: Which call?
+      options: ["detect_raw() (model only)", "detect() or redact() (model and rules)", "redact_value() (JSON)"]
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This report contains no real personal information or credentials.
+          required: true

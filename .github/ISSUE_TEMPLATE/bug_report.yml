@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in the SDK or the benchmark does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real personal information.** Reproduce the problem with invented data.
+        Report detection bypasses and crashes from crafted input privately, as SECURITY.md describes.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal example with invented data
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, CPU, Python, onnxruntime and tokenizers versions, and fp32 or int8.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This report contains no real personal information or credentials.
+          required: true

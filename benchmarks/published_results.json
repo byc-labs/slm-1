@@ -1,0 +1,11 @@
+{
+  "_comment": "Published v1.0 figures (Apple M2, ONNX Runtime 1.32.0). check_regression.py compares a fresh run with these.",
+  "fp32": {
+    "raw": {"char_f2": 0.9706, "strict_entity_recall": 0.9172, "entity_recall_95": 0.9282, "clean_doc_fps": 12},
+    "sdk": {"char_f2": 0.9766, "strict_entity_recall": 0.9344, "entity_recall_95": 0.9448, "clean_doc_fps": 14}
+  },
+  "int8": {
+    "raw": {"char_f2": 0.9704, "strict_entity_recall": 0.9153, "entity_recall_95": 0.9258, "clean_doc_fps": 12},
+    "sdk": {"char_f2": 0.9765, "strict_entity_recall": 0.9331, "entity_recall_95": 0.9429, "clean_doc_fps": 14}
+  }
+}

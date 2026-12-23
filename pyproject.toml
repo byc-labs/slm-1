@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# Distribution name is provisional: confirm availability on PyPI before the first upload.
+name = "slm-1"
+version = "1.0.0"
+description = "SLM-1 SDK: local Philippine personal information detection with ONNX Runtime"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  { name = "Joseph \"Joe\" Josue" },
+  { name = "Paul Soliman" },
+  { name = "Jason Cruz" },
+  { name = "BYC Labs" },
+]
+keywords = ["pii", "privacy", "philippines", "redaction", "onnx", "dpa"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+  "Topic :: Text Processing :: Linguistic",
+]
+# tokenizers 1.0 removed Tokenizer.no_padding(), which PHRedactor calls.
+dependencies = [
+  "onnxruntime>=1.20.0",
+  "tokenizers>=0.20.0,<1.0",
+  "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+download = ["huggingface_hub>=0.24"]
+dev = ["pytest>=8", "ruff>=0.6", "pip-audit>=2.7", "huggingface_hub>=0.24"]
+
+[project.urls]
+Source = "https://github.com/byc-labs/slm-1"
+Model = "https://huggingface.co/byc-labs/slm-1"
+
+[tool.setuptools]
+packages = ["ph_pii_base"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+# Correctness rules only. The v1.0 SDK files stay byte-identical to the release package.
+select = ["E9", "F", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# `start` and `end` are always assigned before use; the linter cannot follow the loop state.
+"ph_pii_base/redactor.py" = ["F821"]

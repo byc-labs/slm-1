@@ -1,0 +1,90 @@
+THIRD-PARTY ATTRIBUTION & NOTICE
+
+SLM-1 (ph-pii-base-32m) is fine-tuned from AgnostAI/agnost-pii, which is itself
+fine-tuned from jhu-clsp/ettin-encoder-32m. Both upstream models are MIT licensed.
+
+  1. AgnostAI/agnost-pii (MIT License)
+     https://github.com/AgnostAI/agnost-pii
+     https://huggingface.co/AgnostAI/agnost-pii
+  2. jhu-clsp/ettin-encoder-32m (MIT License)
+     https://huggingface.co/jhu-clsp/ettin-encoder-32m
+     https://github.com/JHU-CLSP/ettin-encoder-vs-decoder
+
+Upstream training data. AgnostAI states that agnost-pii was trained on third-party
+data that keeps its own license, including nvidia/Nemotron-PII (CC-BY-4.0),
+risenlab/agentlogs (CC-BY-4.0), Exgentic/agent-llm-traces (CDLA-Permissive-2.0) and
+gretelai PII datasets (Apache-2.0). See
+https://github.com/AgnostAI/agnost-pii/blob/main/THIRD_PARTY_LICENSES.md
+
+SLM-1 fine-tuning data. SLM-1 was fine-tuned on synthetic Philippine examples written by
+BYC Labs, plus English replay data drawn from nvidia/Nemotron-PII (CC-BY-4.0) and
+gretelai/gretel-pii-masking-en-v1 (Apache-2.0).
+
+Philippine geographic reference data derived from public Philippine Statistics Authority
+(PSA) Philippine Standard Geographic Code (PSGC) non-PII tables (used during offline
+synthetic training-corpus generation only; not redistributed in this package).
+
+Evaluation data & transformation notice. benchmarks/eval-suites/ mixes sources under
+different licenses. See benchmarks/eval-suites/README.md. In short:
+  - holdout.jsonl records with "dataset": "en_agent_traces" (150 records) are derived
+    from AgnostAI/agnost-pii benchmark/data/agent_traces.jsonl (records agent-150 to
+    agent-299), MIT License, Copyright (c) 2026 Agnost Tech Inc, TRANSFORMED to replace
+    all non-RFC-2606 synthetic email domains (including spoken email domains) with
+    RFC 2606 reserved domains (@example.com, @example.net, @example.org / "example dot com")
+    while preserving character span offsets.
+  - Synthetic Philippine records in holdout.jsonl and claude_blind_final.jsonl have
+    likewise been TRANSFORMED so all synthetic email addresses use RFC 2606 reserved
+    domains (@example.com, @example.net, @example.org) with span offsets preserved.
+  - organic_wiki_ph.jsonl contains excerpts of Tagalog Wikipedia articles and is
+    licensed CC BY-SA 4.0, not MIT. See benchmarks/eval-suites/organic_wiki_ph.LICENSE.md.
+  - All other records are synthetic and are covered by this repository's MIT License.
+
+
+Upstream MIT notice for AgnostAI/agnost-pii
+
+MIT License
+
+Copyright (c) 2026 Agnost Tech Inc
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Upstream MIT notice for jhu-clsp/ettin-encoder-32m
+
+MIT License
+
+Copyright (c) 2025 Johns Hopkins University Center for Language and Speech Processing
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
