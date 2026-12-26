@@ -42,24 +42,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
+      # The weights are public. A failed download fails the job, so the accuracy gate cannot be skipped.
       - name: Download weights
-        id: weights
         run: |
-          if hf download byc-labs/slm-1 --local-dir models/ph-pii-base-32m; then
-            (cd models/ph-pii-base-32m && sha256sum -c SHA256SUMS.txt)
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::Weights could not be downloaded; model tests were skipped."
-          fi
-      - if: steps.weights.outputs.ok == 'true'
-        run: pytest -q -rs
-      - if: steps.weights.outputs.ok == 'true'
-        run: python benchmarks/run_oss_2col_eval.py && python benchmarks/check_regression.py
-      - if: steps.weights.outputs.ok == 'true'
+          hf download byc-labs/slm-1 --local-dir models/ph-pii-base-32m
+          (cd models/ph-pii-base-32m && sha256sum -c SHA256SUMS.txt)
+      - run: pytest -q -rs
+      - run: python benchmarks/run_oss_2col_eval.py && python benchmarks/check_regression.py
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: benchmark-results
           path: oss_2col_eval_results.json
+          if-no-files-found: ignore
 
   secrets:
     name: Secret scan

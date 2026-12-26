@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `redact_value()` matches field names without regard to case or separators, so camelCase keys such as
+  `mobileNumber`, `sssNumber` and `accountNumber` are masked. `mobile_number` is now a known phone field.
+- `redact_value()` uses the parent key for bare `name` and `address` keys: `customer.name` is masked as a
+  name, `branch.name` is left alone. A bare `address` key is masked unless its parent is a known
+  non-person container such as `branch` or `company`.
+- CI fails when the weights cannot be downloaded, and the regression gate checks trailing-digit partial leaks.
+
 ## 1.0.0
 
 First public release.

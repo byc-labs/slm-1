@@ -10,6 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TOLERANCE = 0.003      # absolute drop allowed in F2 and recall
 EXTRA_CLEAN_FPS = 1    # extra clean documents flagged allowed
+EXTRA_LEAKS = 1        # extra trailing-digit partial leaks allowed
+# Metrics where a higher value is worse, with the increase each one may show.
+UPPER_BOUNDS = {"clean_doc_fps": EXTRA_CLEAN_FPS, "trailing_digit_partial_leaks": EXTRA_LEAKS}
 
 
 def pooled(suites):
@@ -24,6 +27,7 @@ def pooled(suites):
         "strict_entity_recall": sum(p["strict"] for p in parts) / entities,
         "entity_recall_95": sum(p["at_least_95"] for p in parts) / entities,
         "clean_doc_fps": sum(p["clean_doc_fps"] for p in parts),
+        "trailing_digit_partial_leaks": sum(p["trailing_digit_partial_leaks"] for p in parts),
     }
 
 
@@ -39,8 +43,11 @@ def main():
             got, want = pooled(fresh[precision][column]), published[precision][column]
             for metric, target in want.items():
                 value = got[metric]
-                ok = value <= target + EXTRA_CLEAN_FPS if metric == "clean_doc_fps" else value >= target - TOLERANCE
-                print(f"{'ok  ' if ok else 'FAIL'} {precision} {column:3s} {metric:22s} {value:.4f} (published {target})")
+                if metric in UPPER_BOUNDS:
+                    ok = value <= target + UPPER_BOUNDS[metric]
+                else:
+                    ok = value >= target - TOLERANCE
+                print(f"{'ok  ' if ok else 'FAIL'} {precision} {column:3s} {metric:28s} {value:.4f} (published {target})")
                 if not ok:
                     failures.append((precision, column, metric))
     sys.exit(1 if failures else 0)

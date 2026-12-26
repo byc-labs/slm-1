@@ -6,7 +6,7 @@ import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
 
-from .ph_fields import ph_field_rule
+from .ph_fields import ph_contextual_field_rule, ph_field_rule
 from .ph_spi import tag_spi_domains
 from .ph_validators import detect_ph_validators
 
@@ -114,12 +114,16 @@ class PHRedactor:
         out.append(text[last:])
         return "".join(out), spans
 
-    def redact_value(self, value, field: str | None = None):
-        """Mask nested JSON values, including JSON stored in strings."""
+    def redact_value(self, value, field: str | None = None, parent_field: str | None = None):
+        """Mask nested JSON values, including JSON stored in strings.
+
+        `parent_field` is the key of the object that holds `field`. It decides whether a bare
+        `name` or `address` key refers to a person (`customer.name`) or not (`branch.name`).
+        """
         if isinstance(value, dict):
-            return {k: self.redact_value(v, str(k)) for k, v in value.items()}
+            return {k: self.redact_value(v, str(k), field) for k, v in value.items()}
         if isinstance(value, list):
-            return [self.redact_value(v, field) for v in value]
+            return [self.redact_value(v, field, parent_field) for v in value]
         if isinstance(value, str):
             if value.lstrip().startswith(("{", "[")):
                 try:
@@ -127,10 +131,15 @@ class PHRedactor:
                 except json.JSONDecodeError:
                     pass
                 else:
-                    return json.dumps(self.redact_value(parsed, field), ensure_ascii=False)
-            return self.redact(value, field)[0]
-        if isinstance(value, (int, float)) and not isinstance(value, bool) and ph_field_rule(field):
-            return self.redact(str(value), field)[0]
+                    return json.dumps(self.redact_value(parsed, field, parent_field), ensure_ascii=False)
+            category = ph_contextual_field_rule(field, parent_field)
+            if category and value.strip():
+                return f"[{category}_1]"
+            return self.redact(value)[0]
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            category = ph_contextual_field_rule(field, parent_field)
+            if category:
+                return f"[{category}_1]"
         return value
 
     def analyze_dpa(self, text: str):

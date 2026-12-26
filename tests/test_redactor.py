@@ -77,6 +77,33 @@ def test_redact_value_walks_nested_json(fp32):
     assert out["count"] == 3 and out["active"] is True and out["missing"] is None
 
 
+def test_redact_value_matches_camel_case_keys(fp32):
+    out = fp32.redact_value({
+        "mobileNumber": 639175550123, "sssNumber": 3412345678, "tinNo": "123456789",
+        "accountNumber": "0012345678", "emailAddress": "maria.santos@example.com",
+    })
+    assert out == {
+        "mobileNumber": "[PHONE_1]", "sssNumber": "[ID_NUMBER_1]", "tinNo": "[ID_NUMBER_1]",
+        "accountNumber": "[ID_NUMBER_1]", "emailAddress": "[EMAIL_1]",
+    }
+    assert fp32.redact_value({"mobileApp": "v2", "accountType": 3}) == {"mobileApp": "v2", "accountType": 3}
+
+
+def test_redact_value_uses_the_parent_key_for_name_and_address(fp32):
+    out = fp32.redact_value({
+        "customer": {"name": "Bong", "address": "12 Mabini St"},
+        "patients": [{"name": "Baby"}],
+        "payload": json.dumps({"beneficiary": {"name": "Jun"}}),
+        "branch": {"name": "Makati", "address": "Ayala Avenue"},
+        "tools": [{"name": "search"}],
+    })
+    assert out["customer"] == {"name": "[NAME_1]", "address": "[ADDRESS_1]"}
+    assert out["patients"] == [{"name": "[NAME_1]"}]
+    assert json.loads(out["payload"]) == {"beneficiary": {"name": "[NAME_1]"}}
+    assert out["branch"]["name"] == "Makati"
+    assert out["tools"] == [{"name": "search"}]
+
+
 def test_analyze_dpa_flags_sensitive_context(fp32):
     report = fp32.analyze_dpa("Si Maria Santos ay na-diagnose ng diabetes. PhilHealth 12-025489123-4.")
     assert report["requires_spi_policy_action"] is True
