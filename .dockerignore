@@ -1,0 +1,17 @@
+# Keep the build context small and keep local weights, results and caches out of the image.
+.git
+.github
+.venv
+venv
+models
+benchmarks
+security
+tests
+docs
+**/__pycache__
+*.egg-info
+build
+dist
+oss_2col_eval_results.json
+.ruff_cache
+.pytest_cache
